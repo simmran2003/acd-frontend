@@ -1,0 +1,51 @@
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+export interface HealthResponse {
+  status: string;
+  service: string;
+}
+
+export async function getHealth(): Promise<HealthResponse> {
+  if (!API_BASE_URL) {
+    throw new Error("VITE_API_BASE_URL is not configured.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/health`);
+
+  if (!response.ok) {
+    throw new Error(`API request failed: ${response.status}`);
+  }
+
+  return response.json() as Promise<HealthResponse>;
+}
+
+export interface RepositoryResponse {
+  id: string;
+  name: string;
+  full_name: string;
+  description: string | null;
+  language: string | null;
+  default_branch: string;
+  status: "connected" | "disconnected";
+  created_at: string;
+}
+
+export interface RepositoryListResponse {
+  repositories: RepositoryResponse[];
+  total: number;
+}
+
+export async function getRepositories(): Promise<RepositoryListResponse> {
+  if (!API_BASE_URL) {
+    throw new Error("VITE_API_BASE_URL is not configured.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/repositories`);
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch repositories: ${response.status}`);
+  }
+
+  return response.json() as Promise<RepositoryListResponse>;
+}

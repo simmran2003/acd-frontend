@@ -1,15 +1,51 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, Plus, GitBranch } from "lucide-react";
 
-import { repositories } from "../repositoryData";
+import { getRepositories } from "../../../services/api";
+import type { Repository } from "../repositoryData";
 import RepositoryCard from "../components/RepositoryCard";
 
 function RepositoriesPage() {
+  const [repositories, setRepositories] = useState<Repository[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function fetchRepositories() {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const response = await getRepositories();
+
+        if (isMounted) {
+          setRepositories(response.repositories);
+        }
+      } catch {
+        if (isMounted) {
+          setError("Unable to load repositories. Please try again.");
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    fetchRepositories();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [retryCount]);
 
   const filteredRepositories = repositories.filter((repository) =>
-    repository.name.toLowerCase().includes(searchQuery.toLowerCase())
+    repository.name.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   return (
@@ -39,7 +75,7 @@ function RepositoriesPage() {
 
         <div>
           <p className="text-sm font-semibold text-white">
-            {repositories.length} repositories
+            {isLoading ? "Loading repositories..." : `${repositories.length} repositories`}
           </p>
           <p className="text-xs text-gray-500">
             Across your connected codebases
@@ -62,22 +98,57 @@ function RepositoriesPage() {
         </div>
       </div>
 
-      {/* Repository cards */}
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {filteredRepositories.map((repository) => (
-          <RepositoryCard
-            key={repository.id}
-            repository={repository}
-          />
-        ))}
-      </div>
-
-      {filteredRepositories.length === 0 && (
+      {/* Loading state */}
+      {isLoading && (
         <div className="mt-10 text-center">
           <p className="text-sm text-gray-400">
-            No repositories found.
+            Loading repositories from API...
           </p>
         </div>
+      )}
+
+      {/* Error state */}
+      {!isLoading && error && (
+        <div className="mt-10 text-center">
+          <p className="text-sm text-red-400">{error}</p>
+
+          <button
+            onClick={() => setRetryCount((count) => count + 1)}
+            className="mt-3 rounded-lg bg-indigo-500 px-4 py-2 text-sm text-white hover:bg-indigo-400"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Repository cards */}
+      {!isLoading && !error && (
+        <>
+          <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {filteredRepositories.map((repository) => (
+              <RepositoryCard
+                key={repository.id}
+                repository={repository}
+              />
+            ))}
+          </div>
+
+          {repositories.length === 0 && (
+            <div className="mt-10 text-center">
+              <p className="text-sm text-gray-400">
+                No repositories connected yet.
+              </p>
+            </div>
+          )}
+
+          {repositories.length > 0 && filteredRepositories.length === 0 && (
+            <div className="mt-10 text-center">
+              <p className="text-sm text-gray-400">
+                No repositories match your search.
+              </p>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
