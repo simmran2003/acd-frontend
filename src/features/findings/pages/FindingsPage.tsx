@@ -5,7 +5,11 @@ import { Bug, CheckCircle2, Search, GitPullRequest } from "lucide-react";
 import FindingCard from "../components/FindingCard";
 import { findings } from "../findingData";
 
-function FindingsPage() {
+interface FindingsPageProps {
+  onInvestigate: (findingId: string) => void;
+}
+
+function FindingsPage({ onInvestigate }: FindingsPageProps) {
   const [selectedFilter, setSelectedFilter] = useState("All");
 
   const filters = [
@@ -104,8 +108,12 @@ function FindingsPage() {
       {filteredFindings.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {filteredFindings.map((finding) => (
-            <FindingCard key={finding.id} finding={finding} />
-          ))}
+                <FindingCard
+                    key={finding.id}
+                    finding={finding}
+                    onInvestigate={onInvestigate}
+                />
+                ))}
         </div>
       ) : (
         <div className="rounded-xl border border-white/5 bg-[#151821] p-10 text-center">

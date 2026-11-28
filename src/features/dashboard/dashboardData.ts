@@ -1,4 +1,4 @@
-
+import { findings } from "../findings/findingData";
 export const metrics = [
   {
     title: "Repositories",
@@ -30,32 +30,12 @@ export const metrics = [
   },
 ];
 
-export const recentFindings = [
-  {
-    title: "Wallet balance inconsistency",
-    repository: "payment-service",
-    description:
-      "Balance displayed before the latest transaction is reflected in the read replica.",
-    severity: "Critical" as const,
-    status: "Confirmed" as const,
-    time: "12 min ago",
-  },
-  {
-    title: "Empty input not handled",
-    repository: "user-service",
-    description:
-      "Submitting an empty username causes an unexpected application error.",
-    severity: "High" as const,
-    status: "Under investigation" as const,
-    time: "35 min ago",
-  },
-  {
-    title: "Month-end date calculation",
-    repository: "billing-service",
-    description:
-      "Invoices generated on the last day of the month use an incorrect billing period.",
-    severity: "Medium" as const,
-    status: "Fix proposed" as const,
-    time: "2 hours ago",
-  },
-];
+export const recentFindings = findings.slice(0, 3).map((finding) => ({
+  id: finding.id,
+  title: finding.title,
+  repository: finding.repository,
+  description: finding.description,
+  severity: finding.severity,
+  status: finding.status,
+  time: finding.detectedAt,
+}));
