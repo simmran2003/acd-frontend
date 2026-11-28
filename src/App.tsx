@@ -23,11 +23,11 @@ import RepositoriesPage from "./features/repositories/pages/RepositoriesPage";
 import ScansPage from "./features/scans/pages/ScansPage";
 import FindingsPage from "./features/findings/pages/FindingsPage";
 import { findings } from "./features/findings/findingData";
-
 import PullRequestsPage from "./features/pull-requests/pages/PullRequestsPage";
 import InvestigationPage from "./features/investigations/pages/InvestigationPage";
 
 import type { Page } from "./types/navigation";
+import ApiStatus from "./components/ui/ApiStatus";
 
 const iconMap = {
   FolderGit2,
@@ -60,6 +60,10 @@ function App() {
 
       <main className="min-w-0 flex-1">
         <Header activePage={activePage} />
+
+        <div className="flex justify-end px-4 pt-3 sm:px-6 xl:px-8">
+          <ApiStatus />
+        </div>
 
         <div className="p-4 sm:p-6 xl:p-8">
           {selectedFinding ? (

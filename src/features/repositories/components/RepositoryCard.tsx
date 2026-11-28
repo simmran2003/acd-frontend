@@ -1,8 +1,6 @@
-
 import {
   GitBranch,
-  Clock3,
-  Bug,
+  CalendarDays,
   ArrowUpRight,
 } from "lucide-react";
 
@@ -13,12 +11,13 @@ interface RepositoryCardProps {
 }
 
 const statusStyles = {
-  Healthy: "bg-emerald-500/10 text-emerald-400",
-  "Needs attention": "bg-amber-500/10 text-amber-400",
-  Investigating: "bg-indigo-500/10 text-indigo-400",
+  connected: "bg-emerald-500/10 text-emerald-400",
+  disconnected: "bg-red-500/10 text-red-400",
 };
 
 function RepositoryCard({ repository }: RepositoryCardProps) {
+  const createdDate = new Date(repository.created_at).toLocaleDateString();
+
   return (
     <div className="rounded-xl border border-white/5 bg-[#151821] p-5 transition-colors hover:border-white/10">
       {/* Repository name and status */}
@@ -29,7 +28,11 @@ function RepositoryCard({ repository }: RepositoryCardProps) {
           </h3>
 
           <p className="mt-2 text-xs leading-5 text-gray-400">
-            {repository.description}
+            {repository.description ?? "No description available."}
+          </p>
+
+          <p className="mt-1 text-xs text-gray-500">
+            {repository.full_name}
           </p>
         </div>
 
@@ -43,39 +46,29 @@ function RepositoryCard({ repository }: RepositoryCardProps) {
       {/* Repository metadata */}
       <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-white/5 pt-4">
         <div className="flex items-center gap-2">
-          <span
-            className="h-2.5 w-2.5 rounded-full"
-            style={{ backgroundColor: repository.languageColor }}
-          />
+          <span className="h-2.5 w-2.5 rounded-full bg-indigo-400" />
           <span className="text-xs text-gray-400">
-            {repository.language}
+            {repository.language ?? "Unknown"}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
           <GitBranch size={14} className="text-gray-500" />
           <span className="text-xs text-gray-400">
-            {repository.branch}
+            {repository.default_branch}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <Bug size={14} className="text-gray-500" />
+          <CalendarDays size={14} className="text-gray-500" />
           <span className="text-xs text-gray-400">
-            {repository.bugCount} findings
+            Added {createdDate}
           </span>
         </div>
       </div>
 
-      {/* Last scan and action */}
-      <div className="mt-4 flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <Clock3 size={13} className="text-gray-500" />
-          <span className="text-xs text-gray-500">
-            Last scanned {repository.lastScanned}
-          </span>
-        </div>
-
+      {/* Repository action */}
+      <div className="mt-4 flex justify-end">
         <button
           aria-label={`View ${repository.name}`}
           className="text-gray-500 transition-colors hover:text-white"
