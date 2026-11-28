@@ -1,95 +1,75 @@
-import {
-  Clock3,
-  ArrowUpRight,
-  CheckCircle2,
-  Search,
-  GitPullRequest,
-} from "lucide-react";
 
-import type { Finding } from "../findingData";
+import { ArrowUpRight, Bug } from "lucide-react";
+
+import type {
+  Finding,
+  FindingSeverity,
+  FindingStatus,
+} from "../findingData";
 
 interface FindingCardProps {
   finding: Finding;
+  onInvestigate: (findingId: string) => void;
 }
 
-const statusConfig = {
-  "Under investigation": {
-    icon: Search,
-    className: "bg-blue-500/10 text-blue-400",
-  },
-  Confirmed: {
-    icon: CheckCircle2,
-    className: "bg-amber-500/10 text-amber-400",
-  },
-  "Fix proposed": {
-    icon: GitPullRequest,
-    className: "bg-indigo-500/10 text-indigo-400",
-  },
-  Resolved: {
-    icon: CheckCircle2,
-    className: "bg-emerald-500/10 text-emerald-400",
-  },
+const severityStyles: Record<FindingSeverity, string> = {
+  Critical: "bg-red-500/10 text-red-400",
+  High: "bg-orange-500/10 text-orange-400",
+  Medium: "bg-amber-500/10 text-amber-400",
+  Low: "bg-blue-500/10 text-blue-400",
 };
 
-const severityConfig = {
-  Critical: "text-red-400",
-  High: "text-orange-400",
-  Medium: "text-amber-400",
-  Low: "text-gray-400",
+const statusStyles: Record<FindingStatus, string> = {
+  Confirmed: "bg-emerald-500/10 text-emerald-400",
+  "Under investigation": "bg-indigo-500/10 text-indigo-400",
+  "Fix proposed": "bg-purple-500/10 text-purple-400",
+  Resolved: "bg-gray-500/10 text-gray-400",
 };
 
-function FindingCard({ finding }: FindingCardProps) {
-  const status = statusConfig[finding.status];
-  const StatusIcon = status.icon;
-
+function FindingCard({ finding, onInvestigate }: FindingCardProps) {
   return (
-    <div className="rounded-xl border border-white/5 bg-[#151821] p-5 transition-colors hover:border-white/10">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-        <div className="min-w-0">
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-gray-500">
-              {finding.id}
-            </span>
-
-            <span className={`text-xs font-medium ${severityConfig[finding.severity]}`}>
-              {finding.severity}
-            </span>
-
-            <span className="rounded-full bg-white/5 px-2.5 py-1 text-xs text-gray-400">
-              {finding.category}
-            </span>
+    <div className="rounded-xl border border-white/5 bg-[#151821] p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-500/10">
+            <Bug size={17} className="text-red-400" />
           </div>
 
-          <h3 className="font-medium text-white">
-            {finding.title}
-          </h3>
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-white">
+              {finding.title}
+            </h3>
 
-          <p className="mt-2 text-sm leading-relaxed text-gray-400">
-            {finding.description}
-          </p>
-
-          <p className="mt-3 text-xs text-gray-500">
-            {finding.repository}
-          </p>
+            <p className="mt-1 text-xs text-gray-400">
+              {finding.description}
+            </p>
+          </div>
         </div>
 
         <span
-          className={`flex shrink-0 items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-xs ${status.className}`}
+          className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-medium ${severityStyles[finding.severity]}`}
         >
-          <StatusIcon size={13} />
+          {finding.severity}
+        </span>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+        <span>{finding.id}</span>
+        <span>{finding.repository}</span>
+        <span>{finding.category}</span>
+
+        <span
+          className={`rounded-md px-2 py-1 ${statusStyles[finding.status]}`}
+        >
           {finding.status}
         </span>
       </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-white/5 pt-4">
-        <div className="flex items-center gap-2 text-xs text-gray-500">
-          <Clock3 size={13} />
-          {finding.detectedAt}
-        </div>
-
+      <div className="mt-4 flex justify-end border-t border-white/5 pt-3">
         <button
+          onClick={() => onInvestigate(finding.id)}
+          aria-label={`Investigate finding ${finding.id}`}
           className="flex items-center gap-1 text-xs font-medium text-indigo-400 transition-colors hover:text-indigo-300"
-          aria-label={`View finding ${finding.id}`}
         >
           Investigate
           <ArrowUpRight size={14} />
