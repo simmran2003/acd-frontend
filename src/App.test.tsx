@@ -1,21 +1,62 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "./App";
+import { getHealth, getOverview } from "./services/api";
+
+vi.mock("./services/api", () => ({
+  getOverview: vi.fn(),
+  getHealth: vi.fn(),
+}));
+
+const mockOverview = {
+  metrics: {
+    total_repositories: 2,
+    repositories_added_this_month: 2,
+    active_scans: 0,
+    confirmed_bugs: 1,
+    fixes_merged: 0,
+  },
+  repository_health: {
+    healthy: 2,
+    needs_attention: 0,
+    critical: 0,
+  },
+  recent_findings: [
+    {
+      id: "BUG-001",
+      title: "Wallet balance inconsistency",
+      repository: "payment-service",
+      description: "Wallet balance is incorrectly calculated.",
+      severity: "high",
+      status: "under investigation",
+      detected_at: new Date().toISOString(),
+    },
+  ],
+  recent_activity: [],
+};
 
 describe("App navigation", () => {
+  beforeEach(() => {
+  vi.mocked(getOverview).mockResolvedValue(mockOverview);
+  vi.mocked(getHealth).mockResolvedValue({
+    status: "healthy",
+    service: "acd-backend",
+    });
+  });
+
   it("opens an investigation when a dashboard finding is selected", async () => {
     const user = userEvent.setup();
 
     render(<App />);
 
-    const findingButton = screen.getByRole("button", {
-      name: "View finding: Wallet balance inconsistency",
-    });
-
-    await user.click(findingButton);
+    await user.click(
+      await screen.findByRole("button", {
+        name: "View finding: Wallet balance inconsistency",
+      }),
+    );
 
     expect(
       screen.getByRole("heading", {
@@ -34,7 +75,7 @@ describe("App navigation", () => {
     render(<App />);
 
     await user.click(
-      screen.getByRole("button", {
+      await screen.findByRole("button", {
         name: "View finding: Wallet balance inconsistency",
       }),
     );
@@ -64,7 +105,7 @@ describe("App navigation", () => {
     render(<App />);
 
     await user.click(
-      screen.getByRole("button", {
+      await screen.findByRole("button", {
         name: "View all",
       }),
     );
